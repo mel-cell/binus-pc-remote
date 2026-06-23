@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.code }} - PC Config Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>{{ room.code }}
+            <small class="text-secondary fs-5">{{ room.name }}</small>
+        </h2>
+        <small class="text-secondary-emphasis">
+            WOL Server: <code class="text-warning">{{ room.wol_server }}</code>
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('pc_new', room_id=room.id) }}" class="btn btn-primary">+ Add PC</a>
+        <a href="{{ url_for('wake_room', room_id=room.id) }}" class="btn btn-success"
+           onclick="return confirm('Wake all PCs in {{ room.code }}?')">Wake All</a>
+        <a href="{{ url_for('room_edit', room_id=room.id) }}" class="btn btn-outline-secondary">Edit Room</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-light">Back</a>
+    </div>
+</div>
+
+{% if room.pcs.count() > 0 %}
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Hostname</th>
+                <th>MAC Address</th>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pc in room.pcs %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ pc.hostname or '-' }}</td>
+                <td><code>{{ pc.mac_address }}</code></td>
+                <td>{{ pc.ip_address or '-' }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if pc.status == 'online' else 'secondary' }}">
+                        {{ pc.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('pc_edit', pc_id=pc.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <form method="POST" action="{{ url_for('pc_delete', pc_id=pc.id) }}" class="d-inline"
+                          onsubmit="return confirm('Delete PC {{ pc.mac_address }}?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="text-secondary">No PCs in this room.</p>
+    <a href="{{ url_for('pc_new', room_id=room.id) }}" class="btn btn-primary">Add First PC</a>
+</div>
+{% endif %}
+{% endblock %}

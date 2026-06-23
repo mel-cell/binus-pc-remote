@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if pc else 'New' }} PC{% endblock %}
+
+{% block content %}
+<h2>{{ 'Edit' if pc else 'New' }} PC in {{ pc.room.code if pc else room.code }}</h2>
+<form method="POST" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">MAC Address</label>
+        <input type="text" name="mac_address" class="form-control bg-dark text-light border-secondary"
+               value="{{ pc.mac_address if pc else '' }}" required
+               placeholder="XX:XX:XX:XX:XX:XX">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Hostname (optional)</label>
+        <input type="text" name="hostname" class="form-control bg-dark text-light border-secondary"
+               value="{{ pc.hostname if pc else '' }}"
+               placeholder="e.g. PC-01">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">IP Address (optional)</label>
+        <input type="text" name="ip_address" class="form-control bg-dark text-light border-secondary"
+               value="{{ pc.ip_address if pc else '' }}"
+               placeholder="192.168.1.100">
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{{ 'Update' if pc else 'Add' }}</button>
+        <a href="{{ url_for('room_detail', room_id=pc.room_id if pc else room.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

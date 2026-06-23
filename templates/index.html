@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Rooms - PC Config Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Room Management</h2>
+    <div>
+        <a href="{{ url_for('wake_all') }}" class="btn btn-warning me-2"
+           onclick="return confirm('Wake ALL PCs in ALL rooms?')">
+            Wake All Rooms
+        </a>
+    </div>
+</div>
+
+{% if rooms %}
+<div class="row">
+    {% for room in rooms %}
+    <div class="col-md-4 mb-3">
+        <div class="card bg-secondary text-light h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title mb-1">{{ room.code }}</h5>
+                        <small class="text-light-emphasis">{{ room.name or '' }}</small>
+                    </div>
+                    <span class="badge bg-info">{{ room.pcs.count() }} PCs</span>
+                </div>
+                <hr class="border-secondary">
+                <p class="card-text small">
+                    <strong>WOL Server:</strong>
+                    <code class="text-warning">{{ room.wol_server or '-' }}</code>
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('room_detail', room_id=room.id) }}" class="btn btn-sm btn-outline-light">Manage</a>
+                    <a href="{{ url_for('room_edit', room_id=room.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <a href="{{ url_for('wake_room', room_id=room.id) }}" class="btn btn-sm btn-success"
+                       onclick="return confirm('Wake all PCs in {{ room.code }}?')">Wake</a>
+                    <form method="POST" action="{{ url_for('room_delete', room_id=room.id) }}" class="d-inline"
+                          onsubmit="return confirm('Delete room {{ room.code }} and all its PCs?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="text-secondary fs-5">No rooms configured yet.</p>
+    <a href="{{ url_for('room_new') }}" class="btn btn-primary">Add First Room</a>
+</div>
+{% endif %}
+{% endblock %}
